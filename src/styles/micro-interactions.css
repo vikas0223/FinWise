@@ -1,0 +1,197 @@
+/* ═══════════════════════════════════════════════════════════════════
+   FinWise — Micro-interactions
+   Global interaction polish: press, hover, focus, transitions
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── Keyframe library ──────────────────────────────────────────── */
+
+/* Bell/icon notification hover wiggle */
+@keyframes fw-wiggle {
+  0%, 100% { transform: rotate(0deg)    }
+  20%       { transform: rotate(14deg)  }
+  40%       { transform: rotate(-11deg) }
+  60%       { transform: rotate(8deg)   }
+  80%       { transform: rotate(-5deg)  }
+}
+
+/* Subtle float for primary CTAs */
+@keyframes fw-float {
+  0%, 100% { transform: translateY(0px)  }
+  50%       { transform: translateY(-5px) }
+}
+
+/* Spring pop for achievement badges / confirmation ticks */
+@keyframes fw-pop {
+  0%   { transform: scale(1)      }
+  35%  { transform: scale(1.22)   }
+  65%  { transform: scale(0.92)   }
+  100% { transform: scale(1)      }
+}
+
+/* Ripple for click feedback */
+@keyframes fw-ripple {
+  from { transform: scale(0);   opacity: 0.30; }
+  to   { transform: scale(3.5); opacity: 0;    }
+}
+
+/* Soft pulse glow for active/highlighted elements */
+@keyframes fw-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0   0px rgba(105, 0, 253, 0.30); }
+  50%       { box-shadow: 0 0 14px 4px rgba(105, 0, 253, 0.18); }
+}
+
+/* Progress bar shimmer */
+@keyframes fw-bar-shimmer {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(250%);  }
+}
+
+/* ── @layer base: global interactive element defaults ──────────── */
+@layer base {
+
+  /* All non-disabled buttons get smooth micro-transition baseline */
+  button:not([disabled]),
+  [role="button"]:not([aria-disabled="true"]) {
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform      140ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter         140ms ease,
+      background-color 160ms ease,
+      color          140ms ease,
+      border-color   140ms ease,
+      box-shadow     160ms ease,
+      opacity        140ms ease;
+  }
+
+  /* Universal click-press feedback — no JS required */
+  button:not([disabled]):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.955) !important;
+    filter: brightness(0.96);
+    transition-duration: 80ms !important;
+  }
+
+  /* Anchors: smooth color + opacity */
+  a {
+    transition: color 150ms ease, opacity 150ms ease, background-color 150ms ease;
+  }
+
+  /* Inputs / textareas: border-glow on focus */
+  input:not([type="range"]),
+  textarea,
+  select {
+    transition:
+      border-color    150ms ease,
+      box-shadow      150ms ease,
+      background-color 200ms ease,
+      color           150ms ease;
+  }
+
+  /* Cursor on clickable elements */
+  button, a, [role="button"], summary, label[for], select {
+    cursor: pointer;
+  }
+}
+
+/* ── @layer utilities: reusable FW micro-interaction classes ───── */
+@layer utilities {
+
+  /* ── Cards ── */
+  /* Apply to any white card that should lift on hover */
+  .fw-card-hover {
+    transition:
+      transform  220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 220ms ease,
+      border-color 160ms ease;
+    will-change: transform;
+  }
+  .fw-card-hover:hover {
+    transform:  translateY(-3px);
+    box-shadow: 0 20px 48px rgb(0 0 0 / 0.09);
+  }
+
+  /* ── Nav links ── */
+  /* Sliding active underline indicator */
+  .fw-nav-pill {
+    position: relative;
+    transition: color 150ms ease, background-color 160ms ease;
+    overflow: hidden;
+  }
+  .fw-nav-pill::after {
+    content: '';
+    position: absolute;
+    inset-inline: 50%;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 9999px;
+    background: #6900FD;
+    transition:
+      inset-inline 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .fw-nav-pill:hover::after,
+  .fw-nav-pill[data-active="true"]::after {
+    inset-inline: 16%;
+  }
+
+  /* ── Icon buttons ── */
+  .fw-icon-btn {
+    transition:
+      transform  200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      color      140ms ease,
+      background-color 140ms ease;
+  }
+  .fw-icon-btn:hover  { transform: scale(1.14); }
+  .fw-icon-btn:active { transform: scale(0.88); transition-duration: 70ms; }
+
+  /* ── Bell icon ── */
+  .fw-bell { transition: transform 200ms ease; }
+  .fw-bell:hover { animation: fw-wiggle 500ms ease both; }
+
+  /* ── Logo ── */
+  .fw-logo {
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 200ms ease;
+  }
+  .fw-logo:hover { transform: scale(1.07) rotate(-3deg); }
+
+  /* ── Primary CTA floating ── */
+  .fw-float {
+    animation: fw-float 3.2s ease-in-out infinite;
+  }
+
+  /* ── Pop animation (for badges / ticks) ── */
+  .fw-pop {
+    animation: fw-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* ── Glow pulse (e.g. active progress bar tips) ── */
+  .fw-glow-pulse {
+    animation: fw-glow-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* ── Ripple container ── */
+  .fw-ripple {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .fw-ripple-dot {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: currentColor;
+    animation: fw-ripple 560ms cubic-bezier(0, 0, 0.2, 1) forwards;
+  }
+
+  /* ── Scale-on-hover link / card ── */
+  .fw-scale-hover {
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .fw-scale-hover:hover  { transform: scale(1.035); }
+  .fw-scale-hover:active { transform: scale(0.965); }
+
+  /* ── Smooth stat number ── */
+  .fw-stat {
+    transition: color 300ms ease;
+    font-variant-numeric: tabular-nums;
+  }
+}
